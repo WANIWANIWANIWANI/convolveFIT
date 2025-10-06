@@ -39,7 +39,7 @@ time_ranges = np.array([-1,10])
 baseline = -0.1
 
 ##convolvedFitを行う波長領域を指定
-calucurate_wavelength=[500,510,520,530,540,550,560,570,580,590,600,620]
+calucurate_wavelength=list(range(500, 600, 10))
 
 data_path = r"C:\Users\ryota2002\Documents\研究室\Data\20251002\test\20251002_tips_test.csv"
 
@@ -157,19 +157,25 @@ for i in range(len(calucurate_wavelength)):
         ax.xlabel("Delay Time / ps")
         fig.savefig(output_folder_path+f'convolved_fitting_{round(pp_wavelength[calucurate_wavelength[i]])}nm')
         
+        FWHM_const=2*math.sqrt(2*math.log(2))
+        print(f"{ pp_wavelength[calucurate_wavelength[i]]}"+"nmにおけるパルス時間幅(FWHM)"+f"{popt[2]*FWHM_const}+"+"ps")
+        
         #データのχ2乗値を計算
         yfit = sinexp_conv(pp_time, *popt)
         chi2 = np.sum((pp_data[:, calucurate_wavelength[i]]/(np.max(pp_data[:, calucurate_wavelength[i]])) - yfit) ** 2)
         chi2_values.append(chi2)
-        fitted_result_timeWidth.append(popt[2])
+        fitted_result_timeWidth.append(popt[2]*FWHM_const)
         
         
     elif normtrace == -1:
         popt, pcov = curve_fit(sinexp_conv,pp_time, -pp_data[:, calucurate_wavelength[i]]/(np.min(pp_data[:, calucurate_wavelength[i]]))) 
         ax.plot(pp_time, -pp_data[:, calucurate_wavelength[i]]/(np.min(pp_data[:, calucurate_wavelength[i]])), label = disname)
         ax.plot(pp_time,sinexp_conv(pp_time,popt[0],popt[1],popt[2],popt[3]))
-        print(f"{pp_wavelength[calucurate_wavelength[i]]}"+"nmにおけるパルス時間幅"+f"{popt[2]}+"+"ps")
-        fitted_result_timeWidth.append(popt[2])
+        
+        FWHM_const=2*math.sqrt(2*math.log(2))
+        print(f"{ pp_wavelength[calucurate_wavelength[i]]}"+"nmにおけるパルス時間幅(FWHM)"+f"{popt[2]*FWHM_const}+"+"ps")
+        
+        fitted_result_timeWidth.append(popt[2]*FWHM_const)
         title=f"{str(round(pp_wavelength[calucurate_wavelength[i]]))}"+"nmにおける"+"吸光度の時間発展"
         ax.set_title(title, fontproperties=jp_font)
         ax.ylabel("Absorbance / a.u.")
@@ -185,8 +191,10 @@ for i in range(len(calucurate_wavelength)):
         popt, pcov = curve_fit(sinexp_conv,pp_time, pp_data[:, calucurate_wavelength[i]]*1000) 
         ax.plot(pp_time, pp_data[:, calucurate_wavelength[i]]*1000, label = disname)
         ax.plot(pp_time,sinexp_conv(pp_time,popt[0],popt[1],popt[2],popt[3]))
-        print(f"{ pp_wavelength[calucurate_wavelength[i]]}"+"nmにおけるパルス時間幅"+f"{popt[2]}+"+"ps")
-        fitted_result_timeWidth.append(popt[2])
+        
+        FWHM_const=2*math.sqrt(2*math.log(2))
+        print(f"{ pp_wavelength[calucurate_wavelength[i]]}"+"nmにおけるパルス時間幅(FWHM)"+f"{popt[2]*FWHM_const}+"+"ps")
+        fitted_result_timeWidth.append(popt[2]*FWHM_const)
         title=f"{str(round(pp_wavelength[calucurate_wavelength[i]]))}"+"nmにおける"+"吸光度の時間発展"
         ax.set_title(title, fontproperties=jp_font)
         ax.set_ylabel("Absorbance / a.u.")
